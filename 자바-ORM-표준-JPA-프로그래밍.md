@@ -16,7 +16,7 @@
   3) EntityManagerFactory를 이용해 EntityManager 생성
   4) `@Entity` Annotation 과 `@Id` Annotataion을 정의해 JPA가 관리할 객체와 객체의 PK 매핑해줌.
 
-  ### 주의사항   
+  ### 💡 주의사항   
   - EntityManagerFactory는 하나만 새성해서 애플리케이션 전체에서 공유됨.   
   - EntityManager는 Thread간의 공유가 불가능하기 때문에 사용 후 close 해주어야 함.   
   - JPA의 모든 데이터 변경은 트랜잭션 안에서 실행되기 때문에 CRUD 실행 전 트랜잭션 생성해주어야 함.   
@@ -66,4 +66,74 @@
 4. 삭제 (Removed)
    - 삭제된 상태
 
+### 3. 플러시
+- 영속성 컨텍스트의 변경내용을 데이터베이스에 반영
+- 변경 감지 -> 수정된 엔티티 쓰기 지연 SQL 저장소에 등록 -> 쓰기 지연 SQL 저장소의 쿼리를 데이터베이스에 전송(등록, 수정, 삭제 쿼리)
+- 플러시는 영속성 컨텍스트를 비우지는 않으며, 변경 내용을 데이터베이스에 동기화하는 것.
+- 트랜잭션 작업 단위가 중요하기 때문에 커밋 직전에만 동기화 진행하면 됨.
 
+<br>
+
+## 04. 엔티티 매핑
+
+### 1. `@Entity`
+- `@Entity`가 붙은 클래스는 JPA가 관리하기 때문에 JPA를 사용해서 테이블과 매핑하려면 꼭 추가해야한다.
+
+> 사용 시 주의사항
+  - 기본 생성자 필수 (파라미터가 없는 public or protected 생성자 필요)
+  - final class, enum, interface, inner class 사용 불가능.
+  - 저장할 필드에 final 사용 불가능. 
+
+- 속성 종류
+  1) name : JPA에서 사용할 엔티티 이름 지정. default value는 class name. 가급적 기본값 사용 권장.
+
+
+### 2. `@Table`
+- 엔티티와 매핑할 테이블 지정
+- 속성 : name, catalog, schema, uniqueConstraints
+
+
+### 3. 데이터베이스 스키마 자동생성 (hibernate.hbm2ddl.auto)
+- DDL을 애플리케이션 실행 시점에 자동으로 생성해줌.
+- 특정 데이터베이스에 종속되지 않고 설정한 Dialect에 맞춰 적절한 DDL 생성
+- 이렇게 생성된 DDL은 개발 장비에서만 사용됨.
+- 옵션 종류 및 설명
+  1) `<property name="hibernate.hbm2ddl.auto" value="create" />`   
+    : 기존 테이블 삭제 후 다시 생성 ( DROP + CREATE )
+  2) `<property name="hibernate.hbm2ddl.auto" value="create-drop" />`   
+    : CREATE와 같으나 종료 시점에 테이블 DROP
+  3) `<property name="hibernate.hbm2ddl.auto" value="update" />`   
+    : 변경분만 반영 (운영 DB에는 사용하면 절대 안됨.)
+  4) `<property name="hibernate.hbm2ddl.auto" value="validate" />`   
+    : 엔티티와 테이블이 정상 매핑되었는지 확인함.
+  5) `<property name="hibernate.hbm2ddl.auto" value="none" />`   
+    : 사용하지 않음.
+
+  ### 💡 주의사항
+    - 운영 장비에는 절대 create, create-drop, update 사용 금지.
+    - 개발 초기 단계에는 create, update 권장.
+    - 테스트 서버에는 update, validate 권장.
+    - 스테이징과 운영 서버에는 validate, none 권장.
+
+
+### 4. 필드와 컬럼 매핑
+1. `@Column` : 컬럼 매핑
+2. `@Temporal` : 날짜 타입 매핑
+   - JAVA 1.8 이상에서는 LocalDate, LocalDateTime을 제공하므로 생략 가능함.
+3. `@Enumerated` : enum 타입 매핑
+   - 사용 시 value 속성을 EnumType.STRING 으로 설정할 것을 권장함. (default value ="EnumType=ORDINAL")
+4. `@Lob` : BLOB, CLOB 매핑
+5. `@Transient` : 특정 필드를 컬럼에 매핑하지 않음 (매핑 무시)
+   - 주로 메모리상에서만 임시로 어떤 값을 보관하고 싶을 때 사용함.
+
+
+### 5. 기본 키 매핑
+1. `@Id` : Primary Key 설정
+2. `@GeneratedValue` : 자동 생성시 사용. 특정 데이터베이스에 맞게 자동적으로 매핑해줌.
+   - strategy 속성 : 어떤 데이터베이스를 사용하는지 설정해줌. (IDENTITY, AUTO, SEQUENCE, TABLE)
+
+   ### 권장하는 식별자 전략
+     - 기본 키 제약 조건 준수 (Not null, unique, immutable)
+     - Long형 컬럼 + 대체키 + 키 생성 전략 사용을 권장.
+
+<br>
