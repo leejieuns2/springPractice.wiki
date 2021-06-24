@@ -7,3 +7,6 @@
    - [Section 1-4](https://github.com/leejieuns2/springPractice/wiki/%EC%9E%90%EB%B0%94-ORM-%ED%91%9C%EC%A4%80-JPA-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D-(Section-1~4)) 
    - [Section 5-8](https://github.com/leejieuns2/springPractice/wiki/%EC%9E%90%EB%B0%94-ORM-%ED%91%9C%EC%A4%80-JPA-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D-(Section-5~8)) 
    - [Section 9-11](https://github.com/leejieuns2/springPractice/wiki/%EC%9E%90%EB%B0%94-ORM-%ED%91%9C%EC%A4%80-JPA-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D-(Section-9~11)) 
+
+3. Inflean - 실전 ! QueryDsl (김영한 개발자님)
+   - [Section 1-5](https://github.com/leejieuns2/springPractice/wiki/%EC%8B%A4%EC%A0%84-!-QueryDsl-(Section-1-5))
